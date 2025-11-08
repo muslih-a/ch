@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="action_report_job_order" model="ir.actions.report">
+            <field name="name">Job Order Report</field>
+            <field name="model">alfa.job.wip</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">investment_tracking_chatter.report_job_order_template</field>
+            <field name="report_file">investment_tracking_chatter.report_job_order_template</field>
+            <field name="binding_model_id" ref="model_alfa_job_wip"/>
+            <field name="binding_type">action</field>
+        </record>
+
+        <template id="report_job_order_template">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="doc">
+                    <t t-call="web.external_layout">
+                        <div class="page">
+                            <h2>Job Order Report</h2>
+                            <p><strong>Report Date:</strong> <span t-field="doc.create_date" t-options='{"widget": "date"}'/></p>
+                            <hr/>
+
+                            <div id="job_details" class="row mt32 mb32">
+                                <div class="col-6">
+                                    <strong>Job Number:</strong> <span t-field="doc.name"/><br/>
+                                    <strong>Status:</strong> <span t-field="doc.state"/><br/>
+                                    <t t-if="doc.job_name">
+                                        <strong>Job Name:</strong> <span t-esc="doc.job_name"/><br/>
+                                    </t>
+                                    <t t-if="doc.partner_id">
+                                        <strong>Customer:</strong> <span t-field="doc.partner_id.name"/><br/>
+                                    </t>
+                                    <t t-if="doc.quotation_id">
+                                        <strong>Source Quotation:</strong> <span t-field="doc.quotation_id.name"/><br/>
+                                    </t>
+                                    <t t-if="doc.driver_id">
+                                        <strong>Assigned Driver:</strong> <span t-field="doc.driver_id.name"/><br/>
+                                    </t>
+                                </div>
+                                <div class="col-6">
+                                    <strong>Funding Goal:</strong> <span t-field="doc.funding_goal" t-options='{"widget": "monetary", "display_currency": doc.env.company.currency_id}'/><br/>
+                                    <strong>Total Paid Funding:</strong> <span t-field="doc.funding_amount" t-options='{"widget": "monetary", "display_currency": doc.env.company.currency_id}'/><br/>
+                                </div>
+                            </div>
+
+                            <t t-if="doc.project_description">
+                                <h4>Project Description</h4>
+                                <p style="white-space: pre-line;"><t t-esc="doc.project_description"/></p>
+                                <hr/>
+                            </t>
+
+                            <h4>Financial Summary</h4>
+                            <table class="table table-sm">
+                                <tr>
+                                    <td>Total Vendor Bills:</td>
+                                    <td class="text-right">
+                                        <span t-field="doc.total_bill_amount" t-options='{"widget": "monetary", "display_currency": doc.env.company.currency_id}'/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Total Paid Invoices:</td>
+                                    <td class="text-right">
+                                        <span t-field="doc.total_paid_invoice_amount" t-options='{"widget": "monetary", "display_currency": doc.env.company.currency_id}'/>
+                                    </td>
+                                </tr>
+                            </table>
+                            <hr/>
+
+                            <h5 class="mt-4">Invoice Details</h5>
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Invoice Number</th>
+                                        <th>Date</th>
+                                        <th class="text-right">Total</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="doc.invoice_ids" t-as="inv">
+                                        <td><span t-field="inv.name"/></td>
+                                        <td><span t-field="inv.invoice_date"/></td>
+                                        <td class="text-right"><span t-field="inv.amount_total" t-options='{"widget": "monetary", "display_currency": doc.env.company.currency_id}'/></td>
+                                        <td><span t-field="inv.state"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <h5 class="mt-4">Vendor Bills Detail</h5>
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Bill Reference</th>
+                                        <th>Date</th>
+                                        <th>Vendor</th>
+                                        <th class="text-right">Amount</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="doc.vendor_bill_ids" t-as="bill">
+                                        <td><span t-field="bill.name"/></td>
+                                        <td><span t-field="bill.date"/></td>
+                                        <td><span t-field="bill.partner_id.name"/></td>
+                                        <td class="text-right"><span t-field="bill.amount" t-options='{"widget": "monetary", "display_currency": doc.env.company.currency_id}'/></td>
+                                        <td><span t-field="bill.state"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </t>
+                </t>
+            </t>
+        </template>
+    </data>
+</odoo>

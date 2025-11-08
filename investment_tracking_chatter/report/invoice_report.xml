@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="action_report_customer_invoice" model="ir.actions.report">
+            <field name="name">Customer Invoice</field>
+            <field name="model">alfa.customer.invoice</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">investment_tracking_chatter.template_customer_invoice</field>
+            <field name="report_file">investment_tracking_chatter.template_customer_invoice</field>
+            <field name="paperformat_id" ref="investment_tracking_chatter.paperformat_invoice"/>
+            <field name="print_report_name">'Invoice - %s' % (object.name or 'INV')</field>
+            <field name="binding_model_id" ref="model_alfa_customer_invoice"/>
+            <field name="binding_type">report</field>
+        </record>
+
+        <template id="template_customer_invoice">
+            <t t-call="web.html_container">
+                
+                <t t-set="company" t-value="docs and docs[0].env.company or env.company"/>
+
+                <style type="text/css">
+                      /* ▼▼▼ GANTI CSS ANDA DENGAN INI ▼▼▼ */
+                      :root {
+                          --header-border-outer-color: #FFFFFF; 
+                          --header-horizontal-color: #102e5f;    /* WARNA BIRU TUA */
+                      }
+                      .itc-hdr-table { 
+                          border-collapse: collapse; 
+                          width: 100%;
+                          border: 1px solid var(--header-border-outer-color) !important; /* HILANGKAN BORDER */
+                      }
+                      .itc-hdr-table td {
+                          border: none !important; /* HILANGKAN BORDER */
+                          padding-top: 5px; 
+                          padding-bottom: 5px;
+                          vertical-align: top; 
+                      }
+                      .itc-title { font-size: 1.25rem; font-weight: 700; }
+                      .itc-sm { font-size: 10px; }
+                      .itc-line {
+                          border-bottom: 3px solid var(--header-horizontal-color);
+                          margin-top: 10px; 
+                          margin-bottom: 14px; 
+                      }
+                      /* ▲▲▲ BATAS AKHIR CSS HEADER ▲▲▲ */
+                      
+                      /* CSS Invoice (Biarkan saja) */
+                      .text-end{ text-align:right; }
+                      .text-center{ text-align:center; }
+                      .table-bordered th, .table-bordered td {
+                          border: 1px solid #dee2e6 !important;
+                          padding: 4px 8px;
+                      }
+                      .table-borderless td, .table-borderless th {
+                          border: 0 !important;
+                      }
+                    </style>
+
+                
+                <div class="header">
+                      <table class="itc-hdr-table">
+                        <tr>
+                          <td style="width:160px; text-align:left;">
+                            <img t-if="company and company.logo"
+                                 t-att-src="image_data_uri(company.logo)"
+                                 alt="Logo" style="max-height:80px; max-width:150px;"/>
+                          </td>
+                          <td style="padding-left: 12px;">
+                              <div class="itc-title">
+                                <span t-if="company" t-field="company.name"/>
+                              </div>
+                              <div class="itc-sm" t-if="company and company.partner_id">
+                                <span t-field="company.partner_id"
+                                      t-options='{"widget":"contact","fields":["address"],"no_marker": True}'/>
+                              </div>
+                          </td>
+                        </tr>
+                      </table>
+                      <div class="itc-line"></div>
+                    </div>
+
+                <div class="article o_report_layout_standard">
+                    <t t-foreach="docs" t-as="doc">
+                        <div class="page">
+                           <h1>TEST BODY</h1>
+                           <p>Jika Anda melihat ini, loop `t-foreach="docs"` berhasil.</p>
+                           <p>Nomor Invoice: <span t-field="doc.name"/></p>
+                        </div>
+                    </t>
+                </div>
+
+                <div class="footer"/>
+                
+            </t>
+        </template>
+    </data>
+</odoo>
